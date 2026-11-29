@@ -784,7 +784,7 @@ views.hist=function(a){
 <div class="tbl"><table><thead><tr><th>Waktu</th><th>Pengguna</th><th>Kategori</th><th>Aksi</th><th>Pesawat</th><th>Perubahan</th></tr></thead><tbody>${body}</tbody></table></div>`;
 };
 
-const FLT=["Latihan","Operasi","Angkut personel / logistik","SAR / Medevac","FTF","MTF","Ground Run","Ferry flight","Cek pasca-perawatan","Lainnya"];
+const FLT=["Proficience flight","FTF","MTF","Ferry flight","Ground Run","Operasi","Angkut personel / logistik","Latihan","SAR / Medevac","Cek pasca-perawatan","Lainnya"];
 let fl=[],flBusy=false,flErr="",ftype="",flAll=false;
 async function loadFlt(){
   const a=A();flBusy=true;flErr="";render();
