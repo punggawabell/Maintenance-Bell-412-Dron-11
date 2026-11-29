@@ -1002,7 +1002,7 @@ views.dash=a=>{
   const bdg=x=>x.cond?`<span class="badge ${CONDC[COND.indexOf(x.cond)]||"nb"}">${esc(x.cond)}</span>`:`<span class="badge nb">Belum diisi</span>`;
   let head;
   if(!a)head=`<div class="dc full"><h2>Belum ada pesawat</h2><p>Buka Menu, pilih Data pesawat (Noreg), lalu Tambah pesawat.</p></div>`;
-  else{const it=D.tasks.filter(t=>t.acId===a.id).map(t=>({t,c:calc(t,a)})).filter(x=>x.c.r.length).sort((p,q)=>p.c.score-q.c.score)[0];
+  else{const its=D.tasks.filter(t=>t.acId===a.id).map(t=>({t,c:calc(t,a)})).filter(x=>x.c.r.length).sort((p,q)=>p.c.score-q.c.score);let it=its[0];const hj=x=>x.c.r.find(y=>y.u.indexOf("jam")===0);if(it&&hj(it)){const h0=hj(it).v;it=its.filter(x=>hj(x)&&Math.abs(hj(x).v-h0)<0.05).sort((p,q)=>((+q.t.ih||0)-(+p.t.ih||0))||String(q.t.name).localeCompare(String(p.t.name),undefined,{numeric:true}))[0]}
     const tl=it?(()=>{const r=it.c.r.slice().sort((p,q)=>p.v/p.th-q.v/q.th)[0],col={over:"#ff8a80",soon:"#f2b84b",ok:"#5fd29a"}[it.c.st];return `<div style="color:${col}">${esc(it.t.name)} · ${r.v<0?"lewat "+Math.abs(r.v):"sisa "+r.v} ${r.u}</div>`})():`<div style="color:#93a2b1">Belum ada tugas</div>`;
     const cw=D.comp.filter(c=>c.acId===a.id&&c.status!=="Dilepas").map(c=>ccalc(c,a,10).st).filter(z=>z==="over"||z==="soon");
     const cl=cw.length?`<div style="color:${cw.includes("over")?"#ff8a80":"#f2b84b"}">Check COMREC · ${cw.length} item</div>`:"";
