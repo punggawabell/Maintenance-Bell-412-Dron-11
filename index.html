@@ -1053,12 +1053,31 @@ function lapDate(s){
   return f.charAt(0).toUpperCase()+f.slice(1);
 }
 function lapInsp(a){
-  return [25,100,300].map(n=>{
-    const t=D.tasks.find(x=>x.acId===a.id&&new RegExp("PI\\s*"+n+"(?!\\d)","i").test(x.name||""));
-    if(!t)return null;
-    const r=calc(t,a).r.find(y=>y.u.indexOf("jam")===0);
-    return r?"Next PI "+n+" : "+n2(r.v):null;
-  }).filter(Boolean);
+  const out=[],nm=t=>String(t.name||"");
+  [25,100,300,600].forEach(n=>{
+    const re=new RegExp("(?:PI|P\\.I\\.?|inspeksi|inspection)[\\s._-]*"+n+"(?!\\d)","i"),before=out.length;
+    let L=D.tasks.filter(x=>x.acId===a.id&&re.test(nm(x)));
+    if(!L.length)L=D.tasks.filter(x=>x.acId===a.id&&+x.ih===n);
+    L.forEach(t=>{
+      const r=calc(t,a).r.find(y=>y.u.indexOf("jam")===0);
+      if(!r)return;
+      const lb=/^\s*PI/i.test(nm(t))?nm(t).trim():"PI "+n;
+      out.push("Next "+lb+" : "+(r.v<0?"LEWAT "+n2(-r.v):n2(r.v)));
+    });
+    if(n===25&&out.length===before){const h=+a.hrs||0;out.push("Next PI 25 : "+n2((Math.floor(h/25+1e-9)+1)*25-h))}
+  });
+  const cw=D.comp.filter(c=>c.acId===a.id&&c.status!=="Dilepas").map(c=>({c,k:ccalc(c,a,10)})).filter(x=>x.k.st==="over"||x.k.st==="soon").sort((p,q)=>p.k.score-q.k.score);
+  if(cw.length){
+    out.push("","Komponen mendekati batas :");
+    cw.slice(0,10).forEach(({c,k})=>{
+      const it=k.it.filter(y=>y.cls).sort((p,q)=>p.v/p.th-q.v/q.th)[0];
+      if(!it)return;
+      const val=it.u==="jam"?n2(Math.abs(it.v)):Math.abs(it.v);
+      out.push("- "+String(c.name||"").trim()+(c.pn?" ("+String(c.pn).trim()+")":"")+" "+it.l+" : "+(it.v<0?"LEWAT ":"sisa ")+val+" "+it.u);
+    });
+    if(cw.length>10)out.push("- dan "+(cw.length-10)+" komponen lainnya");
+  }
+  return out;
 }
 function lapKeg(t){
   const it=[];
