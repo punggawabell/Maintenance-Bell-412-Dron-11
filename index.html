@@ -400,7 +400,7 @@ $("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.tab
 const row=(cells)=>`<tr>${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`;
 const btn=(act,id,t,sec=1)=>`<button class="sm ${sec?"sec":""}" data-act="${act}" data-id="${id}">${t}</button>`;
 const RMC={"Baru":"over","Dalam proses":"soon","Selesai":"ok"};
-const COND=["Serviceable","Serviceable dengan pembatasan","Dalam perawatan","Unserviceable / AOG"],CONDC=["ok","soon","soon","over"];
+const COND=["AC IS OK","AC IS FWR","AC IS GROUNDED"],CONDC=["ok","soon","soon","over"];
 function condCell(a){
   if(!a.cond)return `<span class="badge nb">Belum diisi</span>`;
   return `<span class="badge ${CONDC[COND.indexOf(a.cond)]||"nb"}">${esc(a.cond)}</span>${a.remark?`<small>${esc(a.remark)}</small>`:""}<small>${esc(a.condBy||"")}${a.condDate?", "+esc(a.condDate):""}</small>`;
