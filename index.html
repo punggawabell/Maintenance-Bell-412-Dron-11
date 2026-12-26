@@ -1093,8 +1093,8 @@ function lapText(a){
   const insp=lapInsp(a),rem=String(a.remark||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>l.charAt(0)==="-"?l:"- "+l).join("\n")||"-";
   const st=a.cond?(LAPST[a.cond]||a.cond)+(s.extra.trim()?" ("+s.extra.trim()+")":""):"-";
   return ["Assalamualaikum Wr Wb.",s.unit,"","Ijin melaporkan kondisi dan Status pesawat udara Heli Bell "+(a.type||"412")+" No. Reg. "+a.reg,"",lapDate(T()),"Sebagai berikut :","",
-    "Jam Terbang A/C    : "+n2(a.hrs),"Jam Terbang E1     : "+n2(a.eh1),"Jam Terbang E2     : "+n2(a.eh2),"",
-    insp.length?insp.join("\n"):"0","","Produk Jam Terbang : "+prod,"","Remarks:",rem,"","Status Pesawat :",st,"","Kegiatan :",lapKeg(s.keg),"",
+    "Jam Terbang A/C    : "+n2(a.hrs),"Jam Terbang E1     : "+n2(a.eh1),"Jam Terbang E2     : "+n2(a.eh2),"Produk Jam Terbang : "+prod,"",
+    insp.length?insp.join("\n"):"0","","Remarks:",rem,"","Status Pesawat :",st,"","Kegiatan :",lapKeg(s.keg),"",
     "Hal menonjol : "+(s.menonjol.trim()||"-"),"","Posisi : "+s.posisi,"",s.motto,"","Demikian kami laporkan","Terima kasih",s.unit,"Wassalamu’alaikum Wr.Wb"].join("\n");
 }
 views.lap=function(a){
