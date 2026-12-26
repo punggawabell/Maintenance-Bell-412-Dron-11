@@ -991,7 +991,7 @@ function dash(){
 }
 const OVERONLY=/har\s*batt|download.*(adiu|dcu)/i; views.dash=a=>{
   const A_=id=>D.ac.find(x=>x.id===id),nm=o=>esc(o.name||o.title||o.item||o.text||o.desc||o.ref||o.note||"-");
-  let sv=0,un=0,so=0,ov=0;D.ac.forEach(x=>{const i=COND.indexOf(x.cond);if(i===0)sv++;if(i===3)un++;const c=counts(x);so+=c.s;ov+=c.o});
+  let ok=0,fwr=0,grd=0,so=0,ov=0; D.ac.forEach(x=>{   const s=String(x.cond||"").trim().toUpperCase();   if(/FWR|RESTRICT/.test(s))fwr++;   else if(/GROUND|AOG|UNSERV/.test(s))grd++;   else if(/\bOK\b|^SERVICEABLE/.test(s))ok++;   const c=counts(x);so+=c.s;ov+=c.o; });
   const al=[];
   D.tasks.forEach(t=>{const x=A_(t.acId);if(!x)return;const s=calc(t,x).st;if(s==="over"||(s==="soon"&&!OVERONLY.test(t.name||"")))al.push([s,"Inspeksi",nm(t),x.reg])});
   D.dir.forEach(d=>{const x=A_(d.acId);if(!x)return;const s=dcalc(d,x).st;if(s==="over"||s==="soon")al.push([s,"AD/SB/ASB",nm(d),x.reg])});
@@ -1017,7 +1017,7 @@ const OVERONLY=/har\s*batt|download.*(adiu|dcu)/i; views.dash=a=>{
    <div>Bell ${esc(x.type)}${x.sn?" · S/N "+esc(x.sn):""}</div>${x.remark?`<div>${esc(x.remark)}</div>`:""}<div>Engine 1: ${n2(x.eh1)} · Engine 2: ${n2(x.eh2)}</div><div>Landing ${x.cyc||0} · Cycle E1 ${x.ce1||0} · E2 ${x.ce2||0} · Beban ${x.cx||0}</div>
    <div class="bt"><button class="sm" data-pick="${x.id}">Pilih</button>${btn("open",x.id,"Buka",0)}${btn("flight",x.id,"Tambah jam")}${btn("cond",x.id,"Remark/Kondisi")}${btn("editAc",x.id,"Ubah")}${btn("pdfAc",x.id,"Simpan PDF")}</div></div></details>`}).join("");
   return `<div class="dash"><div class="brand full">MAINTENANCE CONTROL<b>Bell 412 Fleet</b></div>${head}
-  <div class="dc"><h2>Fleet Status</h2><div class="g2">${fs(sv,"AC IS OK","ok")}${fs(sv,"AC IS FWR","ok")}${fs(un,"AC IS GROUNDED","un")}${fs(so,"Due Soon","soon")}${fs(ov,"Overdue","over")}</div></div>
+  <div class="dc"><h2>Fleet Status</h2><div class="g2">${fs(ok,"AC IS OK","ok")}${fs(fwr,"AC IS FWR","soon")}${fs(grd,"AC IS GROUNDED","un")}${fs(so,"Due Soon","soon")}${fs(ov,"Overdue","over")}</div></div>
   <div class="dc"><h2>Maintenance Alert<small>${al.length} item</small></h2>${al.slice(0,8).map(x=>`<div class="al"><span class="badge ${bc[x[0]]}">${lb[x[0]]}</span><div>${x[2]}<small>${x[1]} · ${esc(x[3])}</small></div></div>`).join("")||"<p style='color:#93a2b1'>Tidak ada peringatan.</p>"}${al.length>8?`<p style="color:#93a2b1">+${al.length-8} lainnya, buka Jadwal inspeksi.</p>`:""}</div>
   <div class="dc full"><h2>Fleet Aircraft<small>${D.ac.length} Aircraft</small></h2><div class="srch"><input id="fsq" type="search" placeholder="Cari noreg, tipe, kondisi" aria-label="Cari noreg" value="${esc(fq)}"><select id="fcond" aria-label="Filter kondisi"><option value="">Semua kondisi</option>${COND.concat(["Belum diisi"]).map(c=>`<option ${c===fcond?"selected":""}>${esc(c)}</option>`).join("")}</select></div>${rows||"<p style='color:#93a2b1'>Tidak ada pesawat yang cocok.</p>"}</div></div>`;
 };
