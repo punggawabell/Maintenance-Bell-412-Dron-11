@@ -178,7 +178,7 @@ body.isdash{background:#0B1726;color:#e6ecf2}
 </div></div></header></div>
 <div id="banner"></div>
 <nav class="wrap" id="tabs">
-<button data-tab="dash">Dashboard</button><button data-tab="fleet">Noreg</button><button data-tab="remark">Complain Pilot</button><button data-tab="spk">SPK</button><button data-tab="wo">Laporan kerja</button><button data-tab="tasks">Jadwal inspeksi</button><button data-tab="dir">AD/SB/ASB</button><button data-tab="comp">COMREC</button><button data-tab="flt">Log jam terbang</button><button data-tab="hist">Riwayat</button><button data-tab="parts">Ringkasan part</button>
+<button data-tab="dash">Dashboard</button><button data-tab="fleet">Noreg</button><button data-tab="remark">Complain Pilot</button><button data-tab="spk">SPK</button><button data-tab="wo">Laporan kerja</button><button data-tab="lap">Laporan Status</button><button data-tab="tasks">Jadwal inspeksi</button><button data-tab="dir">AD/SB/ASB</button><button data-tab="comp">COMREC</button><button data-tab="flt">Log jam terbang</button><button data-tab="hist">Riwayat</button><button data-tab="parts">Ringkasan part</button>
 </nav>
 <main class="wrap"><section class="panel" id="view"></section>
 <p class="note">Data awal hanyalah contoh. Sesuaikan semua interval dengan BHT-412-MM, pada COMREC cocokkan dengan data Mintek.</p><p class="note" id="ver" style="max-width:1040px;margin:0 auto;padding:0 16px 16px">Versi aplikasi: header tetap, koneksi stabil, 14 Nov 2026</p></main>
@@ -394,8 +394,8 @@ function newReport(spkId,rm){
   });
 }
 $("newWo").onclick=()=>newReport();
-$("sel").onchange=e=>{cur=e.target.value;render();if(tab==="hist")loadHist();if(tab==="flt")loadFlt()};
-$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.tab;q="";render();if(tab==="hist")loadHist();if(tab==="flt")loadFlt()}};
+$("sel").onchange=e=>{cur=e.target.value;render();if(tab==="hist")loadHist();if(tab==="flt")loadFlt();if(tab==="lap")loadLap()};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.tab;q="";render();if(tab==="hist")loadHist();if(tab==="flt")loadFlt();if(tab==="lap")loadLap()}};
 
 const row=(cells)=>`<tr>${cells.map(c=>`<td>${c}</td>`).join("")}</tr>`;
 const btn=(act,id,t,sec=1)=>`<button class="sm ${sec?"sec":""}" data-act="${act}" data-id="${id}">${t}</button>`;
@@ -836,7 +836,7 @@ function render(){
   $("sHrs").textContent=a?(+a.hrs).toFixed(2):"0";$("sCyc").textContent=a?a.cyc:"0";$("sH1").textContent=n2(a&&a.eh1);$("sH2").textContent=n2(a&&a.eh2);$("sE1").textContent=a?(a.ce1||0):"0";$("sE2").textContent=a?(a.ce2||0):"0";$("sEx").textContent=a?(a.cx||0):"0";
   const c=a?counts(a):{o:0,s:0};$("sOver").textContent=c.o;$("sSoon").textContent=c.s;$("sRm").textContent=a?D.remark.filter(x=>x.acId===a.id&&x.status!=="Selesai").length:0;
   document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
-  const fid=document.activeElement&&["q","fsq","cq","hq"].includes(document.activeElement.id)?document.activeElement.id:"";
+  const fid=document.activeElement&&(["q","fsq","cq","hq"].includes(document.activeElement.id)||String(document.activeElement.id).indexOf("lp_")===0)?document.activeElement.id:"";
   $("view").innerHTML=(views[tab]||views.fleet)(a);labelCells();loadPhotos();fitSticky();dash();
   if(fid){const i=$(fid);if(i){i.focus();const n=i.value.length;i.setSelectionRange(n,n)}}
 }
@@ -1026,13 +1026,82 @@ const OVERONLY=/har\s*batt|download.*(adiu|dcu)/i; views.dash=a=>{
   bn.innerHTML='<button data-go="dash">Dashboard</button><button data-go="wo">Laporan</button><button data-go="tasks">Inspeksi</button><button data-go="menu">Menu</button>';
   const dr=document.createElement("div");dr.id="drawer";dr.hidden=true;document.body.append(bn,dr);
   const go=t=>{if(t==="newWo")return $("newWo").click();const b=document.querySelector('#tabs button[data-tab="'+t+'"]');if(b)b.click()};
-  const G=[["Dashboard",[["dash","Ringkasan fleet dan alert"]]],["Maintenance",[["wo","Laporan kerja"],["spk","SPK"],["remark","Complain Pilot"]]],["Planning",[["tasks","Jadwal inspeksi"]]],["Technical",[["dir","AD/SB/ASB"],["comp","COMREC"],["flt","Log jam terbang"],["hist","Riwayat"],["parts","Ringkasan part"]]],["Administration",[["fleet","Data pesawat (Noreg)"],["out","Keluar"]]]];
+  const G=[["Dashboard",[["dash","Ringkasan fleet dan alert"]]],["Maintenance",[["wo","Laporan kerja"],["lap","Laporan status"],["spk","SPK"],["remark","Complain Pilot"]]],["Planning",[["tasks","Jadwal inspeksi"]]],["Technical",[["dir","AD/SB/ASB"],["comp","COMREC"],["flt","Log jam terbang"],["hist","Riwayat"],["parts","Ringkasan part"]]],["Administration",[["fleet","Data pesawat (Noreg)"],["out","Keluar"]]]];
   bn.onclick=e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.go==="menu"){dr.innerHTML=G.map(g=>`<h3>${g[0]}</h3>`+g[1].map(i=>`<button data-t="${i[0]}" class="${i[0]===tab?"":"sec"}">${i[1]}</button>`).join("")).join("")+'<button class="sec" data-t="">Tutup</button>';dr.hidden=false}
     else go(b.dataset.go)};
   dr.onclick=e=>{const b=e.target.closest("button");if(!b)return;dr.hidden=true;if(b.dataset.t==="out")$("logout").click();else if(b.dataset.t)go(b.dataset.t)};
   $("view").addEventListener("click",e=>{const dd=e.target.closest(".kv .dd");if(dd&&/Check COMREC/.test(dd.textContent)){cflt="warn";cq="";cthr=10;go("comp");window.scrollTo(0,0);return}const b=e.target.closest("[data-go],[data-pick],[data-comp]");if(!b)return;if(b.dataset.comp){cflt="warn";cq="";cthr=10;go("comp");window.scrollTo(0,0)}else if(b.dataset.pick){cur=b.dataset.pick;render()}else go(b.dataset.go)});
 })();
+  /* ===== Tab Laporan Status (pengganti Autodoc) ===== */
+document.head.appendChild(Object.assign(document.createElement("style"),{textContent:".lap{display:grid;grid-template-columns:1fr 1fr;gap:16px}.lap label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px;margin-bottom:10px}.lap textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px}@media(max-width:720px){.lap{grid-template-columns:1fr}}"}));
+const lapKey="bell412-lap",LAPST={"AC IS OK":"A/C is OK","AC IS FWR":"A/C is FWR","AC IS GROUNDED":"A/C is Grounded"};
+let lapS={unit:"Wira Amur",posisi:"Semarang",motto:"“Slambangja No.1”",keg:"",menonjol:"",extra:"",prod:""},lapAuto=null;
+try{Object.assign(lapS,JSON.parse(localStorage.getItem(lapKey)||"{}"))}catch(e){}
+lapS.prod="";
+const lapSave=()=>{try{const o={...lapS};delete o.prod;localStorage.setItem(lapKey,JSON.stringify(o))}catch(e){}};
+async function loadLap(){
+  const a=A();if(!a)return;
+  lapAuto=null;lapS.prod="";
+  try{const l=await gs("api_flights",{acId:a.id});lapAuto={acId:a.id,v:+l.filter(x=>x.d===T()).reduce((t,x)=>t+x.h,0).toFixed(2)}}
+  catch(e){lapAuto={acId:a.id,v:0}}
+  if(tab==="lap")render();
+}
+function lapDate(s){
+  const p=s.split("-"),d=new Date(+p[0],+p[1]-1,+p[2]);
+  const f=d.toLocaleDateString("id-ID",{weekday:"long",day:"2-digit",month:"long",year:"numeric"});
+  return f.charAt(0).toUpperCase()+f.slice(1);
+}
+function lapInsp(a){
+  return [25,100,300].map(n=>{
+    const t=D.tasks.find(x=>x.acId===a.id&&new RegExp("PI\\s*"+n+"(?!\\d)","i").test(x.name||""));
+    if(!t)return null;
+    const r=calc(t,a).r.find(y=>y.u.indexOf("jam")===0);
+    return r?"Next PI "+n+" : "+n2(r.v):null;
+  }).filter(Boolean);
+}
+function lapKeg(t){
+  const it=[];
+  String(t||"").split("\n").forEach(l=>{const x=l.trim();if(!x)return;
+    if(/^[-•]/.test(x)&&it.length)it[it.length-1].s.push(x.replace(/^[-•]\s*/,""));
+    else it.push({t:x.replace(/^(\d+[.)]|[-•])\s*/,""),s:[]})});
+  return it.length?it.map((k,i)=>(i+1)+". "+k.t+k.s.map(z=>"\n   - "+z).join("")).join("\n"):"-";
+}
+function lapText(a){
+  const s=lapS,pr=s.prod!==""?s.prod:(lapAuto&&lapAuto.acId===a.id?lapAuto.v:0);
+  const pv=parseFloat(String(pr).replace(",","."));
+  const prod=isFinite(pv)&&pv!==0?n2(pv):"0";
+  const insp=lapInsp(a),rem=String(a.remark||"").split("\n").map(l=>l.trim()).filter(Boolean).map(l=>l.charAt(0)==="-"?l:"- "+l).join("\n")||"-";
+  const st=a.cond?(LAPST[a.cond]||a.cond)+(s.extra.trim()?" ("+s.extra.trim()+")":""):"-";
+  return ["Assalamualaikum Wr Wb.",s.unit,"","Ijin melaporkan kondisi dan Status pesawat udara Heli Bell "+(a.type||"412")+" No. Reg. "+a.reg,"",lapDate(T()),"Sebagai berikut :","",
+    "Jam Terbang A/C    : "+n2(a.hrs),"Jam Terbang E1     : "+n2(a.eh1),"Jam Terbang E2     : "+n2(a.eh2),"",
+    insp.length?insp.join("\n"):"0","","Produk Jam Terbang : "+prod,"","Remarks:",rem,"","Status Pesawat :",st,"","Kegiatan :",lapKeg(s.keg),"",
+    "Hal menonjol : "+(s.menonjol.trim()||"-"),"","Posisi : "+s.posisi,"",s.motto,"","Demikian kami laporkan","Terima kasih",s.unit,"Wassalamu’alaikum Wr.Wb"].join("\n");
+}
+views.lap=function(a){
+  if(!a)return"<p>Tambahkan pesawat dulu.</p>";
+  const s=lapS,auto=lapAuto&&lapAuto.acId===a.id?lapAuto:null;
+  const f=(id,l,v,ph)=>`<label>${l}<input id="lp_${id}" value="${esc(v)}" placeholder="${esc(ph||"")}"></label>`;
+  return `<div class="lap"><div><p class="note" style="margin:0 0 10px">Jam, Next PI, remark, dan status diambil otomatis dari aplikasi untuk <b>${esc(a.reg)}</b>. Isi kolom di bawah, tekan Salin teks laporan, lalu tempel di WhatsApp.</p>
+${f("prod","Produk jam terbang hari ini (kosong = otomatis dari Log jam terbang)",s.prod,auto?String(auto.v):"memuat...")}
+${f("extra","Keterangan status, mis. PI 300 (tampil dalam kurung)",s.extra)}
+<label>Kegiatan (1 baris = 1 kegiatan, baris berawalan - = sub-poin)<textarea id="lp_keg" rows="6">${esc(s.keg)}</textarea></label>
+${f("menonjol","Hal menonjol",s.menonjol)}${f("posisi","Posisi",s.posisi)}${f("unit","Unit",s.unit)}${f("motto","Motto",s.motto)}
+<div class="tools" style="margin-top:10px"><button data-lap="copy">Salin teks laporan</button></div></div>
+<div><label>Pratinjau teks<textarea id="lp_out" rows="28" readonly>${esc(lapText(a))}</textarea></label></div></div>`;
+};
+$("view").addEventListener("input",e=>{
+  const id=e.target.id||"";if(tab!=="lap"||id.indexOf("lp_")!==0||id==="lp_out")return;
+  lapS[id.slice(3)]=e.target.value;lapSave();
+  const a=A(),o=$("lp_out");if(a&&o)o.value=lapText(a);
+});
+$("view").addEventListener("click",async e=>{
+  if(!e.target.closest("[data-lap]"))return;const a=A();if(!a)return;
+  const ok="Teks laporan disalin. Tempel di WhatsApp.";
+  try{await navigator.clipboard.writeText(lapText(a));banner(ok)}
+  catch(x){const o=$("lp_out");o.focus();o.select();let c=false;try{c=document.execCommand("copy")}catch(y){}banner(c?ok:"Teks sudah dipilih di kotak Pratinjau. Tahan lalu pilih Salin.")}
+  setTimeout(()=>{if($("banner").textContent.indexOf("Teks ")===0)$("banner").style.display="none"},4000);
+});
 </script>
 </body>
 </html>
