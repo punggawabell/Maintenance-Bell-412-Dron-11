@@ -1105,7 +1105,7 @@ views.lap=function(a){
 ${f("prod","Produk jam terbang hari ini (kosong = otomatis dari Log jam terbang)",s.prod,auto?String(auto.v):"memuat...")}
 ${f("extra","Keterangan status, mis. PI 300 (tampil dalam kurung)",s.extra)}
 <label>Kegiatan (1 baris = 1 kegiatan, baris berawalan - = sub-poin)<textarea id="lp_keg" rows="6">${esc(s.keg)}</textarea></label>
-${f("menonjol","Hal menonjol",s.menonjol)}${f("posisi","Posisi",s.posisi)}${f("unit","Unit",s.unit)}${f("motto","Motto",s.motto)}
+<label>Hal menonjol (1 baris = 1 poin, baris berawalan - = sub-poin)<textarea id="lp_menonjol" rows="4">${esc(s.menonjol)}</textarea></label>${f("posisi","Posisi",s.posisi)}${f("unit","Unit",s.unit)}${f("motto","Motto",s.motto)}
 <div class="tools" style="margin-top:10px"><button data-lap="copy">Salin teks laporan</button></div></div>
 <div><label>Pratinjau teks<textarea id="lp_out" rows="28" readonly>${esc(lapText(a))}</textarea></label></div></div>`;
 };
