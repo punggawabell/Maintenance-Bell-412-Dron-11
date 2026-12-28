@@ -1036,7 +1036,7 @@ const OVERONLY=/har\s*batt|download.*(adiu|dcu)/i; views.dash=a=>{
   /* ===== Tab Laporan Status (pengganti Autodoc) ===== */
 document.head.appendChild(Object.assign(document.createElement("style"),{textContent:".lap{display:grid;grid-template-columns:1fr 1fr;gap:16px}.lap label{display:flex;flex-direction:column;font-size:12px;color:var(--mut);gap:3px;margin-bottom:10px}.lap textarea{font-family:ui-monospace,Menlo,monospace;font-size:13px}@media(max-width:720px){.lap{grid-template-columns:1fr}}"}));
 const lapKey="bell412-lap",LAPST={"AC IS OK":"A/C is OK","AC IS FWR":"A/C is FWR","AC IS GROUNDED":"A/C is Grounded"};
-let lapS={unit:"Wira Amur",posisi:"Semarang",motto:"“Slambangja No.1”",keg:"",menonjol:"",extra:"",prod:""},lapAuto=null;
+let lapS={unit:"Wira Amur",posisi:"Semarang",motto:"“Slambangja No.1”\n“Berjiwa Langit, Berpijak Kuat Pada Bumi”",keg:"",menonjol:"",extra:"",prod:""},lapAuto=null;
 try{Object.assign(lapS,JSON.parse(localStorage.getItem(lapKey)||"{}"))}catch(e){}
 lapS.prod="";
 const lapSave=()=>{try{const o={...lapS};delete o.prod;localStorage.setItem(lapKey,JSON.stringify(o))}catch(e){}};
