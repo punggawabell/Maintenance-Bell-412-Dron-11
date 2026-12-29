@@ -1084,9 +1084,9 @@ function lapInsp(a){
 function lapKeg(t){
   const it=[];
   String(t||"").split("\n").forEach(l=>{const x=l.trim();if(!x)return;
-    if(/^[-•]/.test(x)&&it.length)it[it.length-1].s.push(x.replace(/^[-•]\s*/,""));
+    if(/^[-•]/.test(x)&&it.length)it[it.length-1].s.push(x.replace(/^[-•)\s]+/,""));
     else it.push({t:x.replace(/^(\d+[.)]|[-•])\s*/,""),s:[]})});
-  return it.length?it.map((k,i)=>(i+1)+". "+k.t+k.s.map(z=>"\n   - "+z).join("")).join("\n"):"-";
+  return it.length?it.map(k=>"- "+k.t+k.s.map(z=>"\n  -) "+z).join("")).join("\n"):"-";
 }
 function lapText(a){
   const s=lapS,pr=s.prod!==""?s.prod:(lapAuto&&lapAuto.acId===a.id?lapAuto.v:0);
@@ -1097,7 +1097,7 @@ function lapText(a){
   return ["Assalamualaikum Wr Wb.",s.unit,"","Ijin melaporkan kondisi dan Status pesawat udara Heli Bell "+(a.type||"412")+" No. Reg. "+a.reg,"",lapDate(T()),"Sebagai berikut :","",
     "Jam Terbang A/C    : "+n2(a.hrs),"Jam Terbang E1     : "+n2(a.eh1),"Jam Terbang E2     : "+n2(a.eh2),"Produk Jam Terbang : "+prod,"",
     insp.length?insp.join("\n"):"0","","Remarks:",rem,"","Status Pesawat :",st,"","Kegiatan :",lapKeg(s.keg),"",
-    "Hal menonjol : ",(s.menonjol),"","Posisi : "+s.posisi,"",s.motto,"","Demikian kami laporkan","Terima kasih",s.unit,"Wassalamu’alaikum Wr.Wb"].join("\n");
+    "Hal menonjol :",lapKeg(s.menonjol),"","Posisi : "+s.posisi,"",s.motto,"","Demikian kami laporkan","Terima kasih",s.unit,"Wassalamu’alaikum Wr.Wb"].join("\n");
 }
 views.lap=function(a){
   if(!a)return"<p>Tambahkan pesawat dulu.</p>";
